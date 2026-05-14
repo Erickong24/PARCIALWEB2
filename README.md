@@ -1,6 +1,6 @@
 # SportReserve - Plataforma de Reservas Deportivas
 
-![SportReserve Hero](https://images.unsplash.com/photo-1518605368461-1ee7a177d344?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80)
+![SportReserve Hero]
 
 SportReserve es un prototipo frontend completo, moderno y responsivo para un sistema de reservas de canchas deportivas. Diseñado como un proyecto universitario de alto nivel, la aplicación simula un flujo completo para diferentes tipos de usuarios, ofreciendo una experiencia tipo dashboard fluida.
 
