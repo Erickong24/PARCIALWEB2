@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-sans bg-light text-primary antialiased;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-secondary text-white px-6 py-2 rounded-lg font-medium hover:bg-secondary-hover transition-colors shadow-md shadow-secondary/30;
+  }
+  
+  .btn-outline {
+    @apply border-2 border-primary text-primary px-6 py-2 rounded-lg font-medium hover:bg-primary hover:text-white transition-colors;
+  }
+
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-gray-light overflow-hidden transition-all hover:shadow-md;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-2 rounded-lg border border-gray-light bg-light focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary transition-all;
+  }
+}
