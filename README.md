@@ -2,7 +2,7 @@
 
 ![SportReserve Hero]
 
-SportReserve es un prototipo frontend completo, moderno y responsivo para un sistema de reservas de canchas deportivas. Diseñado como un proyecto universitario de alto nivel, la aplicación simula un flujo completo para diferentes tipos de usuarios, ofreciendo una experiencia tipo dashboard fluida.
+SportReserve es un prototipo frontend completo, moderno y responsivo para un sistema de reservas de canchas deportivas. Diseñado como un proyecto universitario de alto nivel, de momento la aplicación simula un flujo completo para diferentes tipos de usuarios, ofreciendo una experiencia tipo dashboard fluida.
 
 > **Nota:** Este es un prototipo navegable enfocado en UI/UX. No cuenta con conexión a un backend real ni base de datos. Todos los datos están simulados mediante `mock data`.
 
