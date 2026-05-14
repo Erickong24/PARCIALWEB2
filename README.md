@@ -84,4 +84,4 @@ Para acceder a los diferentes dashboards, utiliza los siguientes flujos de login
 - **Dueño de Cancha:** `owner@sportreserve.com`
 
 ---
-*Desarrollado como prototipo frontend profesional para materia de Programación Web.*
+
