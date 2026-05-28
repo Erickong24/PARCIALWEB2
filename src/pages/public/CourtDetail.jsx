@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { courts } from '../../data/courts';
+import { api } from '../../services/api';
 
 const CourtDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const court = courts.find(c => c.id === parseInt(id));
+  const [court, setCourt] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   // Mock schedule dates
   const today = new Date();
@@ -19,20 +21,56 @@ const CourtDetail = () => {
   const [selectedTime, setSelectedTime] = useState(null);
 
   const times = ['10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'];
+
+  useEffect(() => {
+    const fetchCourt = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const data = await api.getCourt(id);
+        setCourt(data);
+      } catch (err) {
+        console.error(err);
+        setError('Error al cargar la información de la cancha.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchCourt();
+  }, [id]);
+
   // Randomly make some times unavailable based on court id and date index
   const getIsAvailable = (timeIdx) => {
+    if (!court) return false;
     return (court.id + selectedDate + timeIdx) % 3 !== 0;
   };
 
-  if (!court) {
-    return <div className="text-center py-20 text-2xl font-bold text-primary">Cancha no encontrada</div>;
-  }
-
   const handleReserve = () => {
-    if (selectedTime) {
+    if (selectedTime && court) {
       navigate('/reservation', { state: { court, date: dates[selectedDate].toISOString(), time: selectedTime } });
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 min-h-[60vh] bg-light">
+        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p className="text-gray-dark text-lg">Cargando detalles de la cancha...</p>
+      </div>
+    );
+  }
+
+  if (error || !court) {
+    return (
+      <div className="text-center py-20 bg-light min-h-[60vh]">
+        <div className="bg-red-50 border border-red-200 text-red-600 px-6 py-4 rounded-2xl text-center max-w-lg mx-auto">
+          <i className="bi bi-exclamation-triangle-fill text-3xl mb-2 block"></i>
+          <p className="font-semibold">{error || 'Cancha no encontrada'}</p>
+          <Link to="/courts" className="btn-primary mt-4 inline-block">Volver a Canchas</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-light min-h-screen py-8">

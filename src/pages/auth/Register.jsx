@@ -1,14 +1,40 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { api } from '../../services/api';
 
 const Register = () => {
   const navigate = useNavigate();
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
   const [role, setRole] = useState('client');
+  const [error, setError] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
-    // Simulate registration
-    navigate('/login');
+    setError(null);
+    setIsLoading(true);
+
+    const fullName = `${firstName} ${lastName}`.trim();
+
+    try {
+      await api.register(fullName, email, password, role, phone);
+      // Tras registrar con éxito, la API inicia sesión automáticamente y guarda el token.
+      // Redirigir según el rol
+      if (role === 'owner') {
+        navigate('/owner/dashboard');
+      } else {
+        navigate('/client/dashboard');
+      }
+    } catch (err) {
+      console.error(err);
+      setError(err.message || 'Error al crear la cuenta. Inténtalo de nuevo.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -21,6 +47,13 @@ const Register = () => {
             <h2 className="text-3xl font-bold text-primary">Crear Cuenta</h2>
             <p className="text-gray-dark mt-2">Únete a SportReserve hoy mismo</p>
           </div>
+
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm mb-6 flex items-center gap-2">
+              <i className="bi bi-exclamation-triangle-fill"></i>
+              <span>{error}</span>
+            </div>
+          )}
 
           <form onSubmit={handleRegister} className="space-y-5">
             {/* Role Selection */}
@@ -46,22 +79,61 @@ const Register = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-primary mb-1">Nombre</label>
-                <input type="text" className="input-field" placeholder="Juan" required />
+                <input 
+                  type="text" 
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className="input-field" 
+                  placeholder="Juan" 
+                  required 
+                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-primary mb-1">Apellido</label>
-                <input type="text" className="input-field" placeholder="Pérez" required />
+                <input 
+                  type="text" 
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className="input-field" 
+                  placeholder="Pérez" 
+                  required 
+                />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-primary mb-1">Teléfono</label>
+              <input 
+                type="tel" 
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="input-field" 
+                placeholder="+57 300 123 4567" 
+              />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-primary mb-1">Correo Electrónico</label>
-              <input type="email" className="input-field" placeholder="ejemplo@correo.com" required />
+              <input 
+                type="email" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="input-field" 
+                placeholder="ejemplo@correo.com" 
+                required 
+              />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-primary mb-1">Contraseña</label>
-              <input type="password" className="input-field" placeholder="••••••••" required />
+              <input 
+                type="password" 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="input-field" 
+                placeholder="••••••••" 
+                required 
+              />
             </div>
 
             <div className="flex items-start">
@@ -71,8 +143,15 @@ const Register = () => {
               </label>
             </div>
 
-            <button type="submit" className="w-full btn-primary py-3 mt-4 text-lg">
-              Registrarse
+            <button type="submit" disabled={isLoading} className="w-full btn-primary py-3 mt-4 text-lg flex items-center justify-center gap-2">
+              {isLoading ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  Registrando...
+                </>
+              ) : (
+                'Registrarse'
+              )}
             </button>
           </form>
 

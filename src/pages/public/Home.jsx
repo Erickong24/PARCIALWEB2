@@ -1,9 +1,21 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { courts } from '../../data/courts';
+import { api } from '../../services/api';
 
 const Home = () => {
-  const featuredCourts = courts.slice(0, 3);
+  const [featuredCourts, setFeaturedCourts] = useState([]);
+
+  useEffect(() => {
+    const fetchFeatured = async () => {
+      try {
+        const data = await api.getCourts();
+        setFeaturedCourts(data.slice(0, 3));
+      } catch (err) {
+        console.error('Error fetching featured courts:', err);
+      }
+    };
+    fetchFeatured();
+  }, []);
 
   return (
     <div className="w-full">

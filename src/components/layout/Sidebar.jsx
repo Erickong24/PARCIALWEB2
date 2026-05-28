@@ -1,11 +1,17 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { users } from '../../data/users';
+import { api } from '../../services/api';
 
 const Sidebar = ({ role, isOpen, setIsOpen }) => {
   const navigate = useNavigate();
-  // Simulate current user based on role
-  const currentUser = users.find(u => u.role === role) || users[0];
+  
+  // Obtener usuario real desde la sesión
+  const dbUser = api.getCurrentUser();
+  const currentUser = dbUser || {
+    name: role === 'admin' ? 'Admin Principal' : role === 'owner' ? 'Carlos Dueño' : 'Juan Pérez',
+    avatar: `https://ui-avatars.com/api/?name=${role === 'admin' ? 'Admin+Principal' : role === 'owner' ? 'Carlos+Dueno' : 'Juan+Perez'}&background=${role === 'admin' ? '10b981' : role === 'owner' ? 'f59e0b' : '0D8ABC'}&color=fff`,
+    role: role
+  };
 
   const getLinks = () => {
     switch(role) {
@@ -35,6 +41,7 @@ const Sidebar = ({ role, isOpen, setIsOpen }) => {
   };
 
   const handleLogout = () => {
+    api.logout();
     navigate('/login');
   };
 

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { api } from '../../services/api';
 
 const Reservation = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [error, setError] = useState(null);
 
   // If accessed directly without state, redirect to courts
   if (!location.state || !location.state.court) {
@@ -21,15 +23,35 @@ const Reservation = () => {
   const { court, date, time } = location.state;
   const reserveDate = new Date(date);
 
-  const handlePayment = (e) => {
+  const handlePayment = async (e) => {
     e.preventDefault();
     setIsProcessing(true);
+    setError(null);
     
-    // Simulate API call and processing
-    setTimeout(() => {
+    try {
+      const methodMap = {
+        card: 'credit_card',
+        transfer: 'transfer',
+        cash: 'cash'
+      };
+
+      const formattedDate = reserveDate.toISOString().split('T')[0];
+
+      await api.createReservation({
+        courtId: court.id,
+        date: formattedDate,
+        time,
+        paymentMethod: methodMap[paymentMethod]
+      });
+
+      // Redirigir a Mi Panel con éxito
+      navigate('/client/dashboard', { state: { success: true } });
+    } catch (err) {
+      console.error(err);
+      setError(err.message || 'Error al guardar la reserva en la base de datos.');
+    } finally {
       setIsProcessing(false);
-      navigate('/client/reservations', { state: { success: true } });
-    }, 2000);
+    }
   };
 
   return (
@@ -42,6 +64,13 @@ const Reservation = () => {
           </Link>
           <h1 className="text-3xl font-bold text-primary">Completar Reserva</h1>
         </div>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm mb-6 flex items-center gap-2">
+            <i className="bi bi-exclamation-triangle-fill"></i>
+            <span>{error}</span>
+          </div>
+        )}
 
         <div className="flex flex-col md:flex-row gap-8">
           

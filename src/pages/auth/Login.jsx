@@ -1,20 +1,34 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { api } from '../../services/api';
 
 const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('cliente@sportreserve.com');
   const [password, setPassword] = useState('password123');
+  const [error, setError] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // Simulate auth check based on mock data emails
-    if (email.includes('admin')) {
-      navigate('/admin/dashboard');
-    } else if (email.includes('owner')) {
-      navigate('/owner/dashboard');
-    } else {
-      navigate('/client/dashboard');
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const data = await api.login(email, password);
+      // Redirigir según el rol devuelto por la base de datos
+      if (data.user.role === 'admin') {
+        navigate('/admin/dashboard');
+      } else if (data.user.role === 'owner') {
+        navigate('/owner/dashboard');
+      } else {
+        navigate('/client/dashboard');
+      }
+    } catch (err) {
+      console.error(err);
+      setError(err.message || 'Correo o contraseña incorrectos.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -31,6 +45,13 @@ const Login = () => {
             <h2 className="text-3xl font-bold text-primary">Bienvenido de nuevo</h2>
             <p className="text-gray-dark mt-2">Inicia sesión en tu cuenta para continuar</p>
           </div>
+
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm mb-6 flex items-center gap-2">
+              <i className="bi bi-exclamation-triangle-fill"></i>
+              <span>{error}</span>
+            </div>
+          )}
 
           <form onSubmit={handleLogin} className="space-y-6">
             <div>
@@ -77,8 +98,15 @@ const Login = () => {
               </label>
             </div>
 
-            <button type="submit" className="w-full btn-primary py-3 text-lg">
-              Iniciar Sesión
+            <button type="submit" disabled={isLoading} className="w-full btn-primary py-3 text-lg flex items-center justify-center gap-2">
+              {isLoading ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  Iniciando Sesión...
+                </>
+              ) : (
+                'Iniciar Sesión'
+              )}
             </button>
           </form>
 
